@@ -24,9 +24,10 @@ export function drawTitleBanner(ctx, state) {
   if (state.shot && state.shot !== 'cover') return;
   const alpha = state.shot ? 1 : clamp(1 - Math.max(0, state.time - 11) / 3, 0, 1);
   ctx.save(); ctx.globalAlpha = alpha;
-  panel(ctx, VIEW_W / 2 - 330, 26, 660, 104, 18);
-  text(ctx, 'EMBERREACH', VIEW_W / 2, 62, 44, PALETTE.paper, 'center', 700);
-  text(ctx, '— The Lantern Road —  light the five towers', VIEW_W / 2, 104, 19, PALETTE.gold, 'center');
+  panel(ctx, VIEW_W / 2 - 400, 22, 800, 128, 18);
+  text(ctx, 'EMBERREACH', VIEW_W / 2, 56, 44, PALETTE.paper, 'center', 700);
+  text(ctx, '— The Lantern Road —  light the five towers', VIEW_W / 2, 96, 19, PALETTE.gold, 'center');
+  text(ctx, 'a 12,000 × 9,000 open world · five districts · by cart and boat', VIEW_W / 2, 126, 17, '#cfd6ee', 'center');
   ctx.restore();
 }
 
