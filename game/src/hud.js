@@ -2,7 +2,7 @@
 import { VIEW_W, VIEW_H, WORLD_W, WORLD_H, PALETTE, clamp, formatDistance, clockLabel, daylight } from './config.js';
 import { REGIONS, ROADS, RIVER, TOWNS, regionAt } from './world.js';
 import { LANDMARKS, LANTERN_TOWERS } from './landmarks.js';
-import { trackedCommission } from './quests.js';
+import { trackedCommission, routeChoices } from './quests.js';
 
 function panel(ctx, x, y, w, h, radius = 14) {
   ctx.save();
@@ -17,6 +17,11 @@ function text(ctx, value, x, y, size = 16, colour = PALETTE.paper, align = 'left
   ctx.fillStyle = colour; ctx.textAlign = align; ctx.textBaseline = 'middle';
   ctx.fillText(value, x, y);
   ctx.restore();
+}
+
+function etaLabel(minutes) {
+  const seconds = Math.round(minutes * 60);
+  return seconds < 120 ? `~${seconds}s` : `~${Math.round(minutes)} min`;
 }
 
 export function drawTitleBanner(ctx, state) {
@@ -56,7 +61,7 @@ export function drawStatusPanel(ctx, state) {
 
 export function drawQuestTracker(ctx, state) {
   const tracked = trackedCommission(state);
-  panel(ctx, 18, 164, 348, 196);
+  panel(ctx, 18, 164, 348, 252);
   text(ctx, 'COMMISSIONS  (Tab to track)', 38, 188, 14, PALETTE.gold, 'left', 700);
   state.commissions.forEach((c, i) => {
     const y = 222 + i * 46;
@@ -71,6 +76,18 @@ export function drawQuestTracker(ctx, state) {
     const d = Math.hypot(c.x - state.player.x, c.y - state.player.y);
     text(ctx, `${formatDistance(d)} · ${c.reward} coins`, 62, y + 13, 13, '#9aa4c8');
   });
+  // The route choice, priced both ways for the tracked commission.
+  const routes = routeChoices(state, tracked);
+  if (routes) {
+    const ry = 164 + 196;
+    ctx.fillStyle = 'rgba(246,234,210,0.14)';
+    ctx.fillRect(38, ry - 14, 308, 1.4);
+    text(ctx, 'ROUTE CHOICE', 38, ry + 4, 13, PALETTE.gold, 'left', 700);
+    text(ctx, `Road  ${formatDistance(routes.road.dist)} · ${etaLabel(routes.road.minutes)} · ${routes.road.note}`,
+      38, ry + 26, 14.5, '#ffe9a8');
+    text(ctx, `Wilds ${formatDistance(routes.wild.dist)} · ${etaLabel(routes.wild.minutes)} · ${routes.wild.note}`,
+      38, ry + 47, 14.5, '#b9e2c8');
+  }
 }
 
 export function drawMinimap(ctx, state) {
@@ -206,9 +223,23 @@ export function drawFullMap(ctx, state) {
   }
   const tracked = trackedCommission(state);
   if (tracked) {
-    ctx.strokeStyle = PALETTE.ember; ctx.lineWidth = 3.4; ctx.setLineDash([3, 11]); ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(sx(state.player.x), sy(state.player.y)); ctx.lineTo(sx(tracked.x), sy(tracked.y)); ctx.stroke();
+    // Both routes drawn: gold curve is the road way, green dashes cut wild.
+    const px = sx(state.player.x); const py = sy(state.player.y);
+    const tx = sx(tracked.x); const ty = sy(tracked.y);
+    const bendX = (px + tx) / 2 + (ty - py) * 0.22;
+    const bendY = (py + ty) / 2 - (tx - px) * 0.22;
+    ctx.strokeStyle = '#ffd98a'; ctx.lineWidth = 4.4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.quadraticCurveTo(bendX, bendY, tx, ty); ctx.stroke();
+    ctx.strokeStyle = '#7fd79a'; ctx.lineWidth = 3.4; ctx.setLineDash([3, 11]);
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(tx, ty); ctx.stroke();
     ctx.setLineDash([]);
+    const routes = routeChoices(state, tracked);
+    if (routes) {
+      text(ctx, `— road ${formatDistance(routes.road.dist)} · ${etaLabel(routes.road.minutes)}`,
+        bendX, bendY - 14, 15, '#ffe9a8', 'center', 700);
+      text(ctx, `- - wilds ${formatDistance(routes.wild.dist)} · ${etaLabel(routes.wild.minutes)}`,
+        (px + tx) / 2, (py + ty) / 2 + 24, 15, '#b9e2c8', 'center', 700);
+    }
     ctx.strokeStyle = PALETTE.ember; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(sx(tracked.x), sy(tracked.y), 15, 0, Math.PI * 2); ctx.stroke();
     text(ctx, `➤ ${tracked.title}`, sx(tracked.x), sy(tracked.y) - 28, 16, '#ffb37a', 'center', 700);

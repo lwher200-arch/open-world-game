@@ -89,6 +89,24 @@ export function lightNearestTower(state) {
   return { type: 'tower', title: `${tower.name} lit (${lit}/5)`, body: 'Its light joins the road. Four regions still wait.' };
 }
 
+// Two honest ways to every commission: the road is longer but fast and
+// safe; cross-country is shorter, slower, and passes undiscovered places.
+// Speeds mirror player.js terrain rules, so the choice the panel shows is
+// the choice the world enforces.
+export function routeChoices(state, target) {
+  if (!target) return null;
+  const direct = Math.hypot(target.x - state.player.x, target.y - state.player.y);
+  const mode = state.player.mode;
+  const roadSpeed = mode === 'cart' ? 330 : mode === 'boat' ? 300 : 215;
+  const wildSpeed = mode === 'cart' ? 120 : mode === 'boat' ? 300 : 128;
+  const rain = state.weather === 'rain' ? 0.72 : 1;
+  const roadDist = direct * 1.38;
+  return {
+    road: { dist: roadDist, minutes: roadDist / roadSpeed / 60, note: 'fast, safe' },
+    wild: { dist: direct, minutes: direct / (wildSpeed * rain) / 60, note: state.weather === 'rain' ? 'mud slows you' : 'slow, discoveries' },
+  };
+}
+
 export function trackedCommission(state) {
   if (!state.commissions.length) return null;
   return state.commissions[state.tracked % state.commissions.length];

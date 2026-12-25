@@ -12,7 +12,7 @@ export function applyShot(state, name) {
     state.player.mode = 'cart'; state.ridingId = 'cart-harbour';
     state.player.facing = -2.25; state.player.coins = 86; state.player.rations = 4;
     state.dayT = 0.755; state.weather = 'clear'; state.time = 6;
-    state.camera.x = 1300; state.camera.y = 6380; state.camera.zoom = 0.55;
+    state.camera.x = 1420; state.camera.y = 6420; state.camera.zoom = 0.46;
     state.discovered.add('lighthouse');
     state.litTowers.add('tower-harbour');
     state.commissionsDone = 2;
