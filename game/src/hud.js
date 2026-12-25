@@ -61,7 +61,7 @@ export function drawStatusPanel(ctx, state) {
 
 export function drawQuestTracker(ctx, state) {
   const tracked = trackedCommission(state);
-  panel(ctx, 18, 164, 348, 252);
+  panel(ctx, 18, 164, 348, 276);
   text(ctx, 'COMMISSIONS  (Tab to track)', 38, 188, 14, PALETTE.gold, 'left', 700);
   state.commissions.forEach((c, i) => {
     const y = 222 + i * 46;
@@ -87,6 +87,11 @@ export function drawQuestTracker(ctx, state) {
       38, ry + 26, 14.5, '#ffe9a8');
     text(ctx, `Wilds ${formatDistance(routes.wild.dist)} · ${etaLabel(routes.wild.minutes)} · ${routes.wild.note}`,
       38, ry + 47, 14.5, '#b9e2c8');
+    const swiftLeft = tracked.startDistance / 330 - (state.time - tracked.startedAt);
+    text(ctx, swiftLeft > 0
+      ? `Swift bonus +${Math.round(tracked.reward * 0.5)} coins if done in ${Math.ceil(swiftLeft)}s`
+      : 'Swift bonus expired — steady pay still stands',
+      38, ry + 68, 13.5, swiftLeft > 0 ? PALETTE.ember : '#9aa4c8', 'left', 700);
   }
 }
 

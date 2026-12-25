@@ -515,23 +515,23 @@ export function drawAtmosphere(ctx, state) {
 export function drawHorizon(ctx, state) {
   const light = daylight(state.dayT);
   ctx.save();
-  ctx.globalAlpha = 0.34 + 0.3 * light;
+  ctx.globalAlpha = 0.52 + 0.34 * light;
   ctx.fillStyle = '#5a5f8c';
-  ctx.beginPath(); ctx.moveTo(0, 150);
+  ctx.beginPath(); ctx.moveTo(0, 196);
   for (let i = 0; i <= 16; i++) {
     const wx = state.camera.x * 0.12 + i * 340;
-    const peak = 46 + hash2(Math.floor(wx / 340), 7) * 86;
-    ctx.lineTo((i / 16) * VIEW_W, 150 - peak);
-    ctx.lineTo(((i + 0.5) / 16) * VIEW_W, 150 - peak * 0.42);
+    const peak = 70 + hash2(Math.floor(wx / 340), 7) * 118;
+    ctx.lineTo((i / 16) * VIEW_W, 196 - peak);
+    ctx.lineTo(((i + 0.5) / 16) * VIEW_W, 196 - peak * 0.42);
   }
-  ctx.lineTo(VIEW_W, 150); ctx.closePath(); ctx.fill();
+  ctx.lineTo(VIEW_W, 196); ctx.closePath(); ctx.fill();
   ctx.globalAlpha = 0.5;
   ctx.fillStyle = '#eef3fb';
   for (let i = 0; i <= 16; i++) {
     const wx = state.camera.x * 0.12 + i * 340;
-    const peak = 46 + hash2(Math.floor(wx / 340), 7) * 86;
-    if (peak < 92) continue;
-    const px = (i / 16) * VIEW_W; const py = 150 - peak;
+    const peak = 70 + hash2(Math.floor(wx / 340), 7) * 118;
+    if (peak < 128) continue;
+    const px = (i / 16) * VIEW_W; const py = 196 - peak;
     ctx.beginPath(); ctx.moveTo(px - 17, py + 24); ctx.lineTo(px, py); ctx.lineTo(px + 17, py + 24);
     ctx.lineTo(px + 6, py + 15); ctx.lineTo(px, py + 21); ctx.lineTo(px - 7, py + 14);
     ctx.closePath(); ctx.fill();
@@ -553,7 +553,7 @@ export function drawTowerBeams(ctx, state) {
     for (const flip of [0, Math.PI]) {
       const a = angle + flip;
       const grad = ctx.createLinearGradient(sx, sy, sx + Math.cos(a) * 640, sy + Math.sin(a) * 640);
-      grad.addColorStop(0, `rgba(255,217,138,${0.30 * (1 - light) + 0.08})`);
+      grad.addColorStop(0, `rgba(255,217,138,${0.46 * (1 - light) + 0.14})`);
       grad.addColorStop(1, 'rgba(255,217,138,0)');
       ctx.fillStyle = grad;
       ctx.beginPath(); ctx.moveTo(sx, sy);
